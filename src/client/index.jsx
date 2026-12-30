@@ -23,6 +23,7 @@ const MESSAGES = {
     'picker.stop': '停止服务',
     'card.noCommand': '未选择命令',
     'card.restart': '重启服务',
+    'card.stop': '停止服务',
     'card.reconnecting': '连接中断，正在重连…',
     'card.offline': '等待连接 DSH…',
     'card.hint': '选择命令启动项目服务',
@@ -57,6 +58,7 @@ const MESSAGES = {
     'picker.stop': 'Stop service',
     'card.noCommand': 'No command selected',
     'card.restart': 'Restart service',
+    'card.stop': 'Stop service',
     'card.reconnecting': 'Connection lost. Reconnecting…',
     'card.offline': 'Waiting for DSH…',
     'card.hint': 'Choose a command to start the project service',
@@ -185,6 +187,10 @@ const PLUGIN_CSS = `
 }
 .ps-icon-button { width: 26px; padding: 0; }
 .ps-icon-button:hover:not(:disabled), .ps-picker-button:hover:not(:disabled) { color: var(--dsw-alias-label-primary); background: var(--dsw-alias-bg-layer-2); }
+.ps-icon-button[data-tone="stop"]:hover:not(:disabled) {
+  color: var(--dsw-alias-state-error-primary);
+  background: color-mix(in srgb, var(--dsw-alias-state-error-primary) 12%, transparent);
+}
 .ps-picker-button { gap: 3px; padding: 0 6px; }
 .ps-picker-button[aria-expanded="true"] { color: var(--dsw-alias-label-primary); background: var(--dsw-alias-bg-layer-2); }
 .ps-icon-button:disabled, .ps-picker-button:disabled { opacity: 0.42; cursor: default; }
@@ -444,6 +450,14 @@ window.__ModuleLoader__.load({
       return (
         <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
           <path d="M13 8a5 5 0 1 1-1.46-3.54M13 2.8v2.9h-2.9" stroke="currentColor" strokeWidth="1.35" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      )
+    }
+
+    function StopGlyph() {
+      return (
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <rect x="3.25" y="3.25" width="9.5" height="9.5" rx="1.8" fill="currentColor" />
         </svg>
       )
     }
@@ -877,6 +891,7 @@ window.__ModuleLoader__.load({
 
           const busy = busyAction !== null
           const transitioning = status === 'starting' || status === 'stopping'
+          const serviceActive = status === 'running' || status === 'starting' || status === 'stopping'
           const canRestart = Boolean(info?.script) && !busy && !transitioning
           const canStop = (status === 'running' || status === 'starting') && !busy
           const showHint = !hasRun
@@ -958,6 +973,19 @@ window.__ModuleLoader__.load({
                   </div>
                 </div>
                 <div className="ps-actions">
+                  {serviceActive && (
+                    <button
+                      type="button"
+                      className="ps-icon-button"
+                      data-tone="stop"
+                      aria-label={canStop ? t('card.stop') : `${t('card.stop')} · ${busyAction || t(`status.${status}`)}`}
+                      title={t('card.stop')}
+                      disabled={!canStop}
+                      onClick={() => void runAction('stop', {})}
+                    >
+                      <StopGlyph />
+                    </button>
+                  )}
                   {info?.script && (
                     <button
                       type="button"
