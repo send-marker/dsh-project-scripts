@@ -4,7 +4,10 @@ import { join } from 'node:path'
 import { ProjectScriptsError, diagnostic } from './errors.js'
 
 export const MAX_MANIFEST_BYTES = 1024 * 1024
+export const MAX_NODE_VERSION_BYTES = 4096
 export const PACKAGE_MANAGERS = new Set(['npm', 'pnpm', 'yarn', 'bun'])
+// 与 fnm 本地版本文件策略一致：.node-version 优先于 .nvmrc。
+export const NODE_VERSION_FILES = ['.node-version', '.nvmrc']
 
 const LOCKFILE_PRIORITY = [
   ['pnpm-lock.yaml', 'pnpm'],
@@ -74,4 +77,36 @@ export async function readProjectScripts(cwd) {
   const declared = packageManagerFromField(raw.packageManager)
   const packageManager = declared ?? await inferPackageManager(cwd)
   return { scripts, packageManager }
+}
+
+/**
+ * Read the project's Node version declaration for fnm.
+ * The original file path is returned so fnm itself resolves aliases and reports missing versions.
+ * @param {string} cwd - absolute workspace main directory already resolved on the Host.
+ */
+export async function readProjectNodeVersion(cwd) {
+  for (const name of NODE_VERSION_FILES) {
+    const file = join(cwd, name)
+    let info
+    try {
+      info = await stat(file)
+    } catch (error) {
+      if (error?.code === 'ENOENT') continue
+      throw new ProjectScriptsError('node-version-invalid', 422, `${name} is unavailable: ${diagnostic(error)}`)
+    }
+    if (!info.isFile() || info.size > MAX_NODE_VERSION_BYTES) {
+      throw new ProjectScriptsError('node-version-invalid', 422, `${name} is not a regular file within the size limit`)
+    }
+    let version
+    try {
+      version = (await readFile(file, 'utf8')).replace(/^\uFEFF/, '').trim()
+    } catch (error) {
+      throw new ProjectScriptsError('node-version-invalid', 422, `${name} could not be read: ${diagnostic(error)}`)
+    }
+    if (version.length === 0) {
+      throw new ProjectScriptsError('node-version-invalid', 422, `${name} does not declare a Node version`)
+    }
+    return { file: name, path: file, version }
+  }
+  return undefined
 }

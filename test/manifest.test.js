@@ -6,10 +6,11 @@ import { join } from 'node:path'
 import {
   inferPackageManager,
   packageManagerFromField,
+  readProjectNodeVersion,
   readProjectScripts,
   scriptsFromManifest,
 } from '../src/host/manifest.js'
-import { buildLaunchSpec, packageManagerExecutable } from '../src/host/command.js'
+import { buildLaunchSpec, packageManagerExecutable, wrapLaunchWithFnm } from '../src/host/command.js'
 
 async function project(t, files) {
   const dir = await mkdtemp(join(tmpdir(), 'dsh-project-scripts-'))
@@ -55,6 +56,27 @@ test('missing and malformed manifests have stable distinct failures', async t =>
   await assert.rejects(readProjectScripts(broken), error => error.code === 'manifest-invalid' && error.status === 422)
 })
 
+test('project Node version prefers .node-version and rejects empty or oversized files', async t => {
+  const dir = await project(t, { 'package.json': JSON.stringify({ scripts: {} }) })
+  assert.equal(await readProjectNodeVersion(dir), undefined)
+
+  await writeFile(join(dir, '.nvmrc'), '20.20.2\n')
+  assert.deepEqual(await readProjectNodeVersion(dir), {
+    file: '.nvmrc', path: join(dir, '.nvmrc'), version: '20.20.2',
+  })
+
+  await writeFile(join(dir, '.node-version'), '\uFEFF22.23.2\r\n')
+  assert.deepEqual(await readProjectNodeVersion(dir), {
+    file: '.node-version', path: join(dir, '.node-version'), version: '22.23.2',
+  })
+
+  await writeFile(join(dir, '.node-version'), ' \n')
+  await assert.rejects(readProjectNodeVersion(dir), error => error.code === 'node-version-invalid' && error.status === 422)
+
+  await writeFile(join(dir, '.node-version'), 'x'.repeat(4097))
+  await assert.rejects(readProjectNodeVersion(dir), error => error.code === 'node-version-invalid' && error.status === 422)
+})
+
 test('commands use direct argv on POSIX and a quoted cmd.exe wrapper on Windows', () => {
   assert.equal(packageManagerExecutable('pnpm', 'windows'), 'pnpm.cmd')
   assert.equal(packageManagerExecutable('pnpm', 'posix'), 'pnpm')
@@ -82,4 +104,17 @@ test('commands use direct argv on POSIX and a quoted cmd.exe wrapper on Windows'
   assert.throws(() => buildLaunchSpec({
     platform: 'windows', executable: 'pnpm.cmd', packageManager: 'pnpm', script: 'dev&whoami', cwd: 'C:\\work',
   }), error => error.code === 'unsupported-script-name')
+})
+
+test('fnm wraps the original launch argv without changing its displayed command', () => {
+  const launch = {
+    script: 'dev', packageManager: 'pnpm', cwd: '/work/app', command: 'pnpm run dev',
+    argv: ['/usr/bin/pnpm', 'run', 'dev'],
+  }
+  const wrapped = wrapLaunchWithFnm(launch, '/usr/bin/fnm', '/work/app/.nvmrc')
+  assert.deepEqual(wrapped, {
+    ...launch,
+    argv: ['/usr/bin/fnm', 'exec', '--using', '/work/app/.nvmrc', '--', '/usr/bin/pnpm', 'run', 'dev'],
+  })
+  assert.deepEqual(launch.argv, ['/usr/bin/pnpm', 'run', 'dev'])
 })

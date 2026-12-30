@@ -30,3 +30,14 @@ export function buildLaunchSpec({ platform, executable, packageManager, script, 
     argv: [shell, '/d', '/s', '/c', executable, 'run', script],
   }
 }
+
+/**
+ * Let fnm load the project's pinned Node version before the package manager starts.
+ * Wrapping preserves the existing package-manager resolution while project scripts inherit fnm's PATH.
+ */
+export function wrapLaunchWithFnm(launch, fnm, versionFile) {
+  return {
+    ...launch,
+    argv: [fnm, 'exec', '--using', versionFile, '--', ...launch.argv],
+  }
+}

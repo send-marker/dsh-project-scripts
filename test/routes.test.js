@@ -34,6 +34,7 @@ test('authenticated routes validate workspace scripts and drive the shared manag
   t.after(() => rm(cwd, { recursive: true, force: true }))
   await writeFile(join(cwd, 'package.json'), JSON.stringify({ scripts: { dev: 'vite', serve: 'vite preview', count: 2 } }))
   await writeFile(join(cwd, 'pnpm-lock.yaml'), '')
+  await writeFile(join(cwd, '.nvmrc'), '20.20.2\n')
 
   const workspace = { id: 'w1', title: 'demo', defaultEnvironmentId: 'e1' }
   const routes = new Map()
@@ -114,7 +115,9 @@ test('authenticated routes validate workspace scripts and drive the shared manag
   const started = await post('start', { workspaceId: 'w1', script: 'dev' })
   assert.equal(started.status, 200)
   assert.equal((await started.json()).status, 'running')
-  assert.deepEqual(specs[0].argv, ['/fake/bin/pnpm', 'run', 'dev'])
+  assert.deepEqual(specs[0].argv, [
+    '/fake/bin/fnm', 'exec', '--using', join(cwd, '.nvmrc'), '--', '/fake/bin/pnpm', 'run', 'dev',
+  ])
   assert.equal(specs[0].cwd, cwd)
 
   assert.equal((await post('input', { workspaceId: 'w1', data: 'q' })).status, 200)

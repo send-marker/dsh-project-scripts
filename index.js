@@ -1,8 +1,8 @@
 /** Host routes and workspace-owned terminals for package.json project scripts. */
 import { basename } from 'node:path'
-import { buildLaunchSpec, packageManagerExecutable } from './src/host/command.js'
+import { buildLaunchSpec, packageManagerExecutable, wrapLaunchWithFnm } from './src/host/command.js'
 import { ProjectScriptsError, diagnostic } from './src/host/errors.js'
-import { readProjectScripts } from './src/host/manifest.js'
+import { readProjectNodeVersion, readProjectScripts } from './src/host/manifest.js'
 import { WorkspaceTerminalManager } from './src/host/manager.js'
 import { createSseClient } from './src/host/sse.js'
 
@@ -121,12 +121,25 @@ export function apply(ctx) {
     if (!project.scripts.includes(script)) {
       throw new ProjectScriptsError('script-not-found', 404, 'That script is no longer present in package.json')
     }
+    const nodeVersion = await readProjectNodeVersion(cwd)
     try {
       const signal = AbortSignal.timeout(LOOKUP_TIMEOUT_MS)
       const environment = await ctx.subprocess.terminalEnvironment(signal)
+      let fnm
+      if (nodeVersion !== undefined) {
+        try {
+          fnm = await ctx.subprocess.resolveExecutable('fnm', undefined, signal)
+        } catch (error) {
+          throw new ProjectScriptsError(
+            'node-manager-unavailable',
+            502,
+            `fnm is required by ${nodeVersion.file}: ${diagnostic(error, 'fnm could not be resolved')}`,
+          )
+        }
+      }
       const executableName = packageManagerExecutable(project.packageManager, environment.platform)
       const executable = await ctx.subprocess.resolveExecutable(executableName, undefined, signal)
-      return buildLaunchSpec({
+      const launch = buildLaunchSpec({
         platform: environment.platform,
         executable,
         packageManager: project.packageManager,
@@ -134,6 +147,7 @@ export function apply(ctx) {
         cwd,
         comSpec: process.env.ComSpec || process.env.COMSPEC || 'cmd.exe',
       })
+      return fnm === undefined ? launch : wrapLaunchWithFnm(launch, fnm, nodeVersion.path)
     } catch (error) {
       if (error instanceof ProjectScriptsError) throw error
       throw new ProjectScriptsError('package-manager-unavailable', 502, diagnostic(error, 'The package manager executable could not be resolved'))
