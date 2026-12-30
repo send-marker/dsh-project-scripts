@@ -9686,7 +9686,7 @@ ${h2.join(`
   margin: 4px 0 8px;
   overflow: visible;
   color: var(--dsw-alias-label-primary);
-  background: var(--dsw-alias-bg-layer-1);
+  background: transparent;
   border: 1px solid var(--dsw-alias-border-l1);
   border-radius: 10px;
   font-size: 12px;
@@ -9699,6 +9699,8 @@ ${h2.join(`
   gap: 6px;
   min-width: 0;
   padding: 8px 8px 7px 10px;
+  background: color-mix(in srgb, var(--dsw-alias-bg-layer-1) 24%, transparent);
+  border-radius: 9px 9px 0 0;
 }
 .ps-heading { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
 .ps-title-row { display: flex; align-items: center; gap: 6px; min-width: 0; }
@@ -9775,7 +9777,7 @@ ${h2.join(`
   min-height: 226px;
   height: 238px;
   overflow: hidden;
-  background: var(--dsw-alias-bg-base);
+  background: transparent;
   border-top: 1px solid var(--dsw-alias-border-l1);
   border-radius: 0 0 9px 9px;
 }
@@ -9959,7 +9961,7 @@ ${h2.join(`
       brightWhite: "#8c959f"
     };
     const theme = { ...colorScheme === "light" ? light : dark };
-    if (background) theme.background = background;
+    theme.background = "rgba(0, 0, 0, 0)";
     if (foreground) theme.foreground = foreground;
     if (cursor) theme.cursor = cursor;
     if (background) theme.cursorAccent = background;
@@ -10092,6 +10094,7 @@ ${h2.join(`
                 cursorBlink: true,
                 convertEol: false,
                 allowProposedApi: false,
+                allowTransparency: true,
                 fontFamily: '"Cascadia Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace',
                 fontSize: 12,
                 lineHeight: 1.15,

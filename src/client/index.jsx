@@ -145,7 +145,7 @@ const PLUGIN_CSS = `
   margin: 4px 0 8px;
   overflow: visible;
   color: var(--dsw-alias-label-primary);
-  background: var(--dsw-alias-bg-layer-1);
+  background: transparent;
   border: 1px solid var(--dsw-alias-border-l1);
   border-radius: 10px;
   font-size: 12px;
@@ -158,6 +158,8 @@ const PLUGIN_CSS = `
   gap: 6px;
   min-width: 0;
   padding: 8px 8px 7px 10px;
+  background: color-mix(in srgb, var(--dsw-alias-bg-layer-1) 24%, transparent);
+  border-radius: 9px 9px 0 0;
 }
 .ps-heading { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
 .ps-title-row { display: flex; align-items: center; gap: 6px; min-width: 0; }
@@ -234,7 +236,7 @@ const PLUGIN_CSS = `
   min-height: 226px;
   height: 238px;
   overflow: hidden;
-  background: var(--dsw-alias-bg-base);
+  background: transparent;
   border-top: 1px solid var(--dsw-alias-border-l1);
   border-radius: 0 0 9px 9px;
 }
@@ -402,7 +404,7 @@ function terminalTheme(element, colorScheme) {
     brightBlue: '#0550ae', brightMagenta: '#6639ba', brightCyan: '#1b7c83', brightWhite: '#8c959f',
   }
   const theme = { ...(colorScheme === 'light' ? light : dark) }
-  if (background) theme.background = background
+  theme.background = 'rgba(0, 0, 0, 0)'
   if (foreground) theme.foreground = foreground
   if (cursor) theme.cursor = cursor
   if (background) theme.cursorAccent = background
@@ -582,6 +584,7 @@ window.__ModuleLoader__.load({
               cursorBlink: true,
               convertEol: false,
               allowProposedApi: false,
+              allowTransparency: true,
               fontFamily: '"Cascadia Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace',
               fontSize: 12,
               lineHeight: 1.15,
