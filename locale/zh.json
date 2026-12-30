@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "项目服务",
+    "description": "在工作区菜单中启动 package.json 脚本，并在会话面板显示按工作区共享、可输入、可重启的真实终端。",
+    "detail": "docs/DETAIL.md"
+  }
+}

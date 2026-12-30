@@ -1,0 +1,3 @@
+- insert:
+    - id: project-scripts
+      name: dsh-project-scripts

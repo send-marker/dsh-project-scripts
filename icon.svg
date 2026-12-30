@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="ps-icon-bg" x1="8" y1="6" x2="55" y2="59" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#2563eb"/>
+      <stop offset="1" stop-color="#0f3b8f"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="56" height="56" rx="15" fill="url(#ps-icon-bg)"/>
+  <rect x="13" y="15" width="38" height="34" rx="7" fill="#0b1f47" fill-opacity=".38" stroke="#dbeafe" stroke-width="2"/>
+  <path d="M21 26.5 29 32l-8 5.5M33 38h10" fill="none" stroke="#f8fafc" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

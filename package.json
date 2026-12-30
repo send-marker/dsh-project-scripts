@@ -1,0 +1,70 @@
+{
+  "name": "dsh-project-scripts",
+  "version": "1.0.0",
+  "private": false,
+  "type": "module",
+  "description": "Run package.json scripts from DSH workspace menus and share a workspace terminal beside the conversation.",
+  "license": "MIT",
+  "author": "send-marker",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/send-marker/dsh-project-scripts.git"
+  },
+  "homepage": "https://github.com/send-marker/dsh-project-scripts#readme",
+  "bugs": {
+    "url": "https://github.com/send-marker/dsh-project-scripts/issues"
+  },
+  "publishConfig": {
+    "registry": "https://registry.npmjs.org",
+    "access": "public"
+  },
+  "engines": {
+    "dsh": "^0.4.0-rc.2"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./package.json": "./package.json",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "src/host",
+    "src/client",
+    "client.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "docs",
+    "README.md",
+    "THIRD_PARTY_NOTICES.md",
+    "licenses",
+    "icon.svg"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-theme",
+        "@deepseek-ai/dsh-client-ui-context-menu",
+        "@deepseek-ai/dsh-client-ui-session-panel"
+      ]
+    }
+  },
+  "scripts": {
+    "build": "node scripts/build-client.mjs",
+    "test": "node --test test/*.test.js",
+    "check": "node --check index.js && node --check client.js && node scripts/build-client.mjs --check"
+  },
+  "devDependencies": {
+    "@xterm/addon-fit": "^0.11.0",
+    "@xterm/xterm": "^6.0.0",
+    "esbuild": "^0.25.0"
+  }
+}

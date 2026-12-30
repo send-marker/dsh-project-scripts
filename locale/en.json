@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Project services",
+    "description": "Start package.json scripts from a workspace menu and use a shared, interactive, restartable terminal in the Session panel.",
+    "detail": "docs/DETAIL.md"
+  }
+}
