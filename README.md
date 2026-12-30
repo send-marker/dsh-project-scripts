@@ -24,4 +24,4 @@ pnpm build
 pnpm check
 ```
 
-构建把 xterm.js 和样式打进单个 `client.js`，安装后的插件没有运行时 npm 依赖。`whys-web` 等业务项目不需要增加任何包。
+构建把 xterm.js 和样式打进单个 `client.js`，安装后的插件没有运行时 npm 依赖。
